@@ -3,15 +3,24 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());
+
+// FIXED HANDSHAKE: This tells Vercel to trust your GitHub site
+app.use(cors({
+    origin: '*', 
+    methods: ['POST', 'GET', 'OPTIONS'],
+    allowedHeaders: ['Content-Type']
+}));
+
 app.use(express.json());
 
+// THE CONNECTION
 const mongoURI = "mongodb+srv://hunter_admin:xiaomix7pro@cluster0.docuunj.mongodb.net/SoloLeveling?retryWrites=true&w=majority";
 
 mongoose.connect(mongoURI)
     .then(() => console.log("DATABASE_CONNECTED"))
     .catch(err => console.log("DATABASE_ERROR:", err));
 
+// THE BLUEPRINT
 const hunterSchema = new mongoose.Schema({
     name: String,
     level: { type: Number, default: 1 },
@@ -20,6 +29,7 @@ const hunterSchema = new mongoose.Schema({
 });
 const Hunter = mongoose.model('Hunter', hunterSchema);
 
+// THE ROUTES
 app.get('/', (req, res) => {
     res.send("SYSTEM_ONLINE");
 });
@@ -51,4 +61,3 @@ app.post('/update', async (req, res) => {
 module.exports = app;
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`PORT_${PORT}_ACTIVE`));
-
